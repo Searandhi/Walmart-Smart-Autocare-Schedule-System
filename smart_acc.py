@@ -122,7 +122,7 @@ def get_time_slots(selected_date):
 def booking_tab_enhanced():
     st.markdown("## Book Your Service Appointment")
     st.markdown("---")
-    services = list(service_details.keys())
+    services = [s for s in service_details.keys() if s in service_encoder.classes_]
     selected_services = st.multiselect("What can we help you with today?", services, key="service_select_enhanced")
     st.session_state.selected_services = selected_services
 
@@ -365,13 +365,27 @@ def technician_assignment_tab():
     st.header("Technician Assignment and Daily Schedule")
 
     # Date selector for the schedule
+    # ...existing code...
+    # Date selector for the schedule
+    min_date = pd.to_datetime(persistent_data['booking_date']).min().date()
+    max_date = pd.to_datetime(persistent_data['booking_date']).max().date()
+    today = datetime.now().date()
+    # Ensure default value is within min/max
+    if today < min_date:
+        default_date = min_date
+    elif today > max_date:
+        default_date = max_date
+    else:
+        default_date = today
+
     selected_date = st.date_input(
         "Select Date to View Schedule",
-        value=datetime.now().date(),
-        min_value=pd.to_datetime(persistent_data['booking_date']).min().date(),
-        max_value=pd.to_datetime(persistent_data['booking_date']).max().date(),
+        value=default_date,
+        min_value=min_date,
+        max_value=max_date,
         key="tech_assign_date"
     )
+# ...existing code...
 
     # Filter bookings for the selected date
     data = persistent_data.copy()
